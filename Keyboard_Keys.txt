@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sri Lanka Heritage Guide Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React + ReactDOM via CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel (to allow JSX in browser) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-gray-50">
+    <!-- Root element for React -->
+    <div id="root"></div>
+
+    <!-- Your React App -->
+    <script type="text/babel">
+      const { useState } = React;
+
+      const SITES = [
+        {
+          id: 1,
+          name: "Sigiriya (Lion Rock)",
+          location: "Dambulla / Central Province",
+          coords: { lat: 7.9579, lng: 80.7608 },
+          summary:
+            "An ancient rock fortress and palace built by King Kashyapa in the 5th century — famous for its frescoes, water gardens and dramatic rock-top citadel.",
+          img: "https://images.unsplash.com/photo-1617254714212-7f09f5a4cf28?auto=format&fit=crop&w=1200&q=60",
+        },
+        {
+          id: 2,
+          name: "Temple of the Tooth (Kandy)",
+          location: "Kandy",
+          coords: { lat: 7.2936, lng: 80.641 },
+          summary:
+            "Sri Dalada Maligawa — houses the sacred tooth relic of the Buddha and forms the spiritual heart of Kandy and its annual Esala Perahera festival.",
+          img: "https://images.unsplash.com/photo-1621846956380-22e5d1a2f5b6?auto=format&fit=crop&w=1200&q=60",
+        },
+        {
+          id: 3,
+          name: "Galle Fort",
+          location: "Galle / Southern Province",
+          coords: { lat: 6.0329, lng: 80.2167 },
+          summary:
+            "A fortified old town founded by the Portuguese and expanded by the Dutch — characterised by colonial architecture, ramparts and narrow streets.",
+          img: "https://images.unsplash.com/photo-1599751448774-f43e8b2c0f1d?auto=format&fit=crop&w=1200&q=60",
+        },
+        {
+          id: 4,
+          name: "Ancient City of Polonnaruwa",
+          location: "Polonnaruwa",
+          coords: { lat: 8.357, lng: 80.99 },
+          summary:
+            "A UNESCO-listed medieval capital with well-preserved stupas, dagobas and royal palaces from the 11th–13th centuries.",
+          img: "https://images.unsplash.com/photo-1631978914112-04b2d30f082e?auto=format&fit=crop&w=1200&q=60",
+        },
+        {
+          id: 5,
+          name: "Ancient City of Anuradhapura",
+          location: "Anuradhapura",
+          coords: { lat: 8.3114, lng: 80.4037 },
+          summary:
+            "One of the oldest continuously inhabited cities in South Asia, noted for its well-preserved ruins of ancient Sri Lankan civilization and sacred stupas.",
+          img: "https://images.unsplash.com/photo-1621607510680-7c89ce733070?auto=format&fit=crop&w=1200&q=60",
+        },
+      ];
+
+      function App() {
+        const [selected, setSelected] = useState(SITES[0]);
+        const [query, setQuery] = useState("");
+        const [chatOpen, setChatOpen] = useState(false);
+        const [messages, setMessages] = useState([
+          { from: "guide", text: "Hello! Need help planning a visit?" },
+        ]);
+
+        function mockAutoDetect() {
+          const pick = SITES[Math.floor(Math.random() * SITES.length)];
+          setSelected(pick);
+        }
+
+        function handleSearch() {
+          const q = query.trim().toLowerCase();
+          if (!q) return;
+          const found = SITES.find(
+            (s) =>
+              s.name.toLowerCase().includes(q) ||
+              s.location.toLowerCase().includes(q)
+          );
+          setSelected(
+            found || { name: "No match", summary: "No site found for that search." }
+          );
+        }
+
+        function sendMessage(text) {
+          if (!text) return;
+          setMessages((m) => [...m, { from: "user", text }]);
+          setTimeout(() => {
+            setMessages((m) => [
+              ...m,
+              {
+                from: "guide",
+                text: "Thanks — a guide will contact you soon. (Demo: +94 77 123 4567)",
+              },
+            ]);
+          }, 800);
+        }
+
+        return (
+          <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white p-6">
+            <header className="max-w-6xl mx-auto mb-6">
+              <h1 className="text-3xl font-extrabold">
+                Sri Lanka Heritage Guide (Demo)
+              </h1>
+              <p className="text-sm text-gray-600">
+                Identify heritage sites, learn the history, and request a local guide.
+              </p>
+            </header>
+
+            <main className="max-w-6xl mx-auto grid grid-cols-12 gap-6">
+              {/* Left Section */}
+              <section className="col-span-7 bg-white rounded-2xl shadow p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex gap-2">
+                    <input
+                      className="border rounded px-3 py-2 w-64"
+                      placeholder="Search site or location (e.g. Sigiriya)"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                    <button className="px-3 py-2 rounded bg-blue-600 text-white" onClick={handleSearch}>
+                      Search
+                    </button>
+                    <button className="px-3 py-2 rounded bg-gray-200" onClick={mockAutoDetect}>
+                      Auto-detect (mock)
+                    </button>
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    Demo map interface — interactive markers below
+                  </div>
+                </div>
+
+                <div className="w-full h-[420px] bg-slate-100 rounded overflow-hidden relative">
+                  <svg viewBox="0 0 1000 600" className="w-full h-full">
+                    <rect x="0" y="0" width="1000" height="600" fill="#f8fafc" />
+                    <path d="M100 300 C200 50, 800 50, 900 300 C800 450, 200 450, 100 300 Z" fill="#fff" stroke="#e2e8f0"/>
+                    {SITES.map((s, i) => {
+                      const positions = [
+                        [520, 170],
+                        [580, 250],
+                        [760, 420],
+                        [620, 90],
+                        [480, 60],
+                      ];
+                      const [x, y] = positions[i] || [200 + i * 60, 200 + i * 20];
+                      return (
+                        <g key={s.id} onClick={() => setSelected(s)} style={{ cursor: "pointer" }}>
+                          <circle cx={x} cy={y} r="12" fill="#ef4444" stroke="#fff" strokeWidth="2" />
+                          <text x={x + 18} y={y + 6} fontSize="13" fill="#0f172a">
+                            {s.name}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+              </section>
+
+              {/* Right Section */}
+              <aside className="col-span-5">
+                <div className="bg-white rounded-2xl shadow p-4 mb-4">
+                  <div className="flex gap-4">
+                    <img src={selected.img} alt={selected.name} className="w-28 h-20 object-cover rounded" />
+                    <div>
+                      <h2 className="text-xl font-bold">{selected.name}</h2>
+                      <div className="text-sm text-gray-600">{selected.location}</div>
+                      <p className="mt-2 text-gray-700">{selected.summary}</p>
+                      <div className="mt-3">
+                        <button
+                          className="px-3 py-2 rounded bg-blue-600 text-white mr-2"
+                          onClick={() => alert("Route planning (demo): " + JSON.stringify(selected.coords))}
+                        >
+                          View route
+                        </button>
+                        <button
+                          className="px-3 py-2 rounded border"
+                          onClick={() => alert("Book a guide (demo). Contact: +94 77 123 4567")}
+                        >
+                          Request guide
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </main>
+          </div>
+        );
+      }
+
+      function ChatInput({ onSend }) {
+        const [val, setVal] = useState("");
+        return (
+          <div className="flex gap-2">
+            <input
+              className="flex-1 border rounded px-3 py-2"
+              placeholder="Ask the guide a question..."
+              value={val}
+              onChange={(e) => setVal(e.target.value)}
+            />
+            <button
+              className="px-3 py-2 rounded bg-blue-600 text-white"
+              onClick={() => {
+                onSend(val);
+                setVal("");
+              }}
+            >
+              Send
+            </button>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
+
+LMB				 
+RMB				 
+CANCEL			
+MMB				 
+BACKSPACE		
+TAB				 
+CLEAR			
+RETURN			
+ALT				 
+PAUSE			
+CAPSLOCK		
+ESCAPE			
+SPACE			
+PAGEUP			
+PAGEDOWN		
+END				 
+HOME			
+LEFT			
+UP				 
+RIGHT			
+DOWN			
+SELECT			
+PRINT			
+EXECUTE			
+PRINTSCREEN		
+INSERT			
+DELETE			
+HELP			
+LWIN			
+RWIN			
+APPS			
+SLEEP			
+NUM0			
+NUM1			
+NUM2			
+NUM3			
+NUM4			
+NUM5			
+NUM6			
+NUM7			
+NUM8			
+NUM9			
+*				 
+PLUS			
+,				 
+MINUS			
+.				 
+/				 
+F1				 
+F2				 
+F3				 
+F4				 
+F5				 
+F6				 
+F7				 
+F8				 
+F9				 
+F10				 
+F11				 
+F12				 
+F13				 
+F14				 
+F15				 
+F16				 
+F17				 
+F18				 
+F19				 
+F20				 
+F21				 
+F22				 
+F23				 
+F24				 
+NUMLOCK			
+SCROLL			
+LSHIFT			
+RSHIFT			
+LCTRL			
+RCTRL			
+LMENU			
+RMENU			
+BROWSER_BACK	
+BROWSER_FORWARD	
+BROWSER_REFRESH	
+BROWSER_STOP	
+BROWSER_SEARCH	
+BROWSER_FAVORITES	
+BROWSER_HOME		
+VOLUME_MUTE			
+VOLUME_DOWN			
+VOLUME_UP			
+MEDIA_NEXT_TRACK	
+MEDIA_PREV_TRACK	
+MEDIA_STOP			
+MEDIA_PLAY_PAUSE	
+LAUNCH_MAIL			
+LAUNCH_MEDIA_SELECT	
+LAUNCH_APP1			
+LAUNCH_APP2			
+PLAY				
+ZOOM				
+
+VK_OEM_PLUS			// '+' any country
+VK_OEM_COMMA		// ',' any country
+VK_OEM_MINUS		// '-' any country
+VK_OEM_PERIOD		// '.' any country
+
+VK_OEM_1			// ';:' for US
+VK_OEM_2			// '/?' for US
+VK_OEM_3			// '`~' for US
+VK_OEM_4			// '[{' for US
+VK_OEM_5			// '\|' for US
+VK_OEM_6			// ']}' for US
+VK_OEM_7			// ''"' for US
+VK_OEM_8			//   !
+VK_OEM_102			// > <	
